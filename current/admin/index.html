@@ -12452,7 +12452,7 @@
     function certificatePrintPreviewCanvasHtml(record) {
       return certTemplatePreviewHtml()
         .replace(/张同学/g, escapeHtml(record.name))
-        .replace(/HB-CERT-2026-0001/g, escapeHtml(record.certNo))
+        .replace(/HB-CERT-2026-0001|130526010020000001/g, escapeHtml(record.certNo))
         .replace(/钢琴/g, escapeHtml(record.major))
         .replace(/8级/g, escapeHtml(record.level))
         .replace(/2026-08-30/g, escapeHtml(record.issuedAt));
@@ -12487,7 +12487,7 @@
       if (!selectedRows.length) { toast('请先勾选需要打印的证书'); return; }
       var validRows = selectedRows.filter(function (row) { return row.dataset.certStatus === '有效'; });
       if (!validRows.length) { toast('所选证书均已失效，无法打印'); return; }
-      window.__certificatePrintTask = { template: '按考试方式自动匹配的启用模板', records: validRows.map(certificateLibraryRowSnapshot) };
+      window.__certificatePrintTask = { template: '按证书类型（电子 / 纸质）自动匹配的启用模板', records: validRows.map(certificateLibraryRowSnapshot) };
       openDrawer('cert-print-preview');
       if (validRows.length !== selectedRows.length) { toast('已跳过 ' + (selectedRows.length - validRows.length) + ' 张失效证书'); }
     }
@@ -21205,7 +21205,7 @@
       var status = row.querySelector('td:nth-child(6) .tag');
       var current = status ? status.textContent.trim() : '启用';
       var next = current === '启用' ? '停用' : '启用';
-      if (!window.confirm('确认' + (next === '停用' ? '停用' : '启用') + '该证书模板吗？' + (next === '停用' ? '停用后新批次不可匹配，已生成证书不受影响。' : '启用后可被对应考试方式的新批次匹配。'))) return;
+      if (!window.confirm('确认' + (next === '停用' ? '停用' : '启用') + '该证书模板吗？' + (next === '停用' ? '停用后新证书不可匹配，已生成证书不受影响。' : '启用后可被对应证书类型（电子 / 纸质）的证书匹配，不区分考试方式。'))) return;
       if (next === '启用') {
         var mode = row.cells[2] ? row.cells[2].textContent.replace(/\s+/g, '') : '';
         row.closest('tbody').querySelectorAll('tr').forEach(function (sibling) {
@@ -25268,7 +25268,7 @@
         field('起止级', 'GRADE OF BEGINNING& END', '1级 - 8级'),
         field('民族', 'NATION', '汉族'),
         field('考级专业', 'SPECIALITY', '钢琴'),
-        field('证书编号', 'NO.', 'HB-CERT-2026-0001'),
+        field('证书编号', 'NO.', '130526010020000001'),
         field('等级', 'GRADE', '8级'),
         '</div>',
         '<div class="cert-official-sign"><div class="director">主任：<span class="hand">杨俊峰</span><br>DIRECTOR:Yang JunFeng</div>',
@@ -25307,7 +25307,7 @@
       { id: "level-en", group: "考级信息", label: "GRADE", type: "text", defaultVisible: false, text: "GRADE", x: 365, y: 526 },
       { id: "score", group: "考级信息", label: "成绩（中文）", type: "text", defaultVisible: false, text: "成绩：合格", x: 92, y: 558 },
       { id: "score-en", group: "考级信息", label: "SCORE", type: "text", defaultVisible: false, text: "SCORE", x: 365, y: 558 },
-      { id: "cert-number", group: "证书信息", label: "证书编号", type: "text", defaultVisible: true, text: "NO. HB-CERT-2026-0001", x: 300, y: 198 },
+      { id: "cert-number", group: "证书信息", label: "证书编号", type: "text", defaultVisible: true, text: "NO. 130526010020000001", x: 300, y: 198 },
       { id: "cert-number-en", group: "证书信息", label: "NO.", type: "text", defaultVisible: false, text: "NO.", x: 270, y: 225 },
       { id: "issue-date", group: "证书信息", label: "发证时间", type: "text", defaultVisible: true, text: "发证时间：2026-08-30", x: 350, y: 606 },
       { id: "issue-date-en", group: "证书信息", label: "DATE OF ISSUE", type: "text", defaultVisible: false, text: "DATE OF ISSUE", x: 350, y: 632 },
@@ -25387,7 +25387,7 @@
       var show = function (id) { return state.fields[id] ? '' : ' style="display:none"'; };
       var background = certAssetConfig(state, "background");
       var assetHtml = background && background.url ? '<img class="cert-layout-background" src="' + escapeHtml(background.url) + '" alt="底部背景图">' : '';
-      return '<div class="cert-preview-panel" style="position:static;max-width:300px;margin:0 auto"><div class="cert-preview-canvas" aria-label="证书字段实时预览">' + assetHtml + '<div class="cert-emblem"' + show('title-cn') + '>★</div><div class="cert-preview-title"' + show('title-cn') + '>社会艺术水平考级<br>资格证书</div><div class="cert-preview-mode">当前模板：按批次考试方式匹配 · ' + escapeHtml(state.printSize) + '</div><div class="cert-preview-no"' + show('cert-number') + '>编　号　HB-CERT-2026-0001</div><div class="cert-preview-fields"><div class="cert-preview-field"' + show('name') + '><span>姓名</span><span>张同学</span></div><div class="cert-preview-field"' + show('gender') + '><span>性别</span><span>女</span></div><div class="cert-preview-field"' + show('nationality') + '><span>国籍</span><span>中国</span></div><div class="cert-preview-field"' + show('nation') + '><span>民族</span><span>汉族</span></div><div class="cert-preview-field"' + show('birth') + '><span>出生日期</span><span>2012-05-18</span></div><div class="cert-preview-field"' + show('major') + '><span>考级专业</span><span>钢琴</span></div><div class="cert-preview-field"' + show('level') + '><span>等级</span><span>8级</span></div><div class="cert-preview-field"' + show('issue-date') + '><span>发证时间</span><span>2026-08-30</span></div><div class="cert-preview-field"' + show('grade-range') + '><span>起止级</span><span>1级 - 8级</span></div></div><div class="cert-preview-qr"' + show('qrcode') + ' aria-hidden="true"></div><div class="cert-preview-signature"' + show('director-cn') + ' aria-label="主任签字水印"><span class="cert-preview-signature-mark">主任签名</span><span class="cert-preview-signature-label">DIRECTOR SIGNATURE</span></div><div class="cert-preview-org"' + show('org-cn') + '>湖北艺术职业学院 湖北省群众艺术馆</div><div class="cert-preview-committee"' + (state.fields['committee-cn'] || state.fields['committee-en'] ? '' : ' style="display:none"') + '><span' + show('committee-cn') + '>湖北艺术职业学院 湖北省群众艺术馆</span><span' + show('committee-en') + '>ARTS GRADE EXAMINATION COMMITTEE</span></div><div class="cert-preview-date"' + show('issue-date') + '>2026 年 08 月 30 日</div><div class="cert-preview-footer"' + show('supervise-cn') + '><span>中国文化市场网：http://www.ccm.gov.cn</span><span>文化和旅游部人才中心</span></div></div></div>';
+      return '<div class="cert-preview-panel" style="position:static;max-width:300px;margin:0 auto"><div class="cert-preview-canvas" aria-label="证书字段实时预览">' + assetHtml + '<div class="cert-emblem"' + show('title-cn') + '>★</div><div class="cert-preview-title"' + show('title-cn') + '>社会艺术水平考级<br>资格证书</div><div class="cert-preview-mode">证书类型：电子证书 / 纸质证书 · ' + escapeHtml(state.printSize) + '</div><div class="cert-preview-no"' + show('cert-number') + '>编　号　130526010020000001</div><div class="cert-preview-fields"><div class="cert-preview-field"' + show('name') + '><span>姓名</span><span>张同学</span></div><div class="cert-preview-field"' + show('gender') + '><span>性别</span><span>女</span></div><div class="cert-preview-field"' + show('nationality') + '><span>国籍</span><span>中国</span></div><div class="cert-preview-field"' + show('nation') + '><span>民族</span><span>汉族</span></div><div class="cert-preview-field"' + show('birth') + '><span>出生日期</span><span>2012-05-18</span></div><div class="cert-preview-field"' + show('major') + '><span>考级专业</span><span>钢琴</span></div><div class="cert-preview-field"' + show('level') + '><span>等级</span><span>8级</span></div><div class="cert-preview-field"' + show('issue-date') + '><span>发证时间</span><span>2026-08-30</span></div><div class="cert-preview-field"' + show('grade-range') + '><span>起止级</span><span>1级 - 8级</span></div></div><div class="cert-preview-qr"' + show('qrcode') + ' aria-hidden="true"></div><div class="cert-preview-signature"' + show('director-cn') + ' aria-label="主任签字水印"><span class="cert-preview-signature-mark">主任签名</span><span class="cert-preview-signature-label">DIRECTOR SIGNATURE</span></div><div class="cert-preview-org"' + show('org-cn') + '>湖北艺术职业学院 湖北省群众艺术馆</div><div class="cert-preview-committee"' + (state.fields['committee-cn'] || state.fields['committee-en'] ? '' : ' style="display:none"') + '><span' + show('committee-cn') + '>湖北艺术职业学院 湖北省群众艺术馆</span><span' + show('committee-en') + '>ARTS GRADE EXAMINATION COMMITTEE</span></div><div class="cert-preview-date"' + show('issue-date') + '>2026 年 08 月 30 日</div><div class="cert-preview-footer"' + show('supervise-cn') + '><span>中国文化市场网：http://www.ccm.gov.cn</span><span>文化和旅游部人才中心</span></div></div></div>';
     }
     function certWizardSyncPropertyPanel() {
       var root = drawerBody.querySelector('[data-cert-wizard]');
@@ -25448,14 +25448,14 @@
     function certWizardSave() {
       if (!certWizardValidateStep(2)) return;
       closeDrawer();
-      toast('证书模板创建成功，已按考试方式启用');
+      toast('证书模板创建成功，已按证书类型（电子 / 纸质）启用');
     }
     function certTemplateEditBodyHtml() {
       return [
         '<div class="cert-wizard" data-cert-wizard>',
         '<div class="cert-wizard-steps" role="tablist" aria-label="证书模板两步配置">',
         '<button class="cert-wizard-step active" type="button" data-cert-wizard-step="1"><span class="cert-wizard-step-number">1</span><span><strong>配置字段与样式</strong><small class="muted">显示字段、坐标和样式</small></span></button>',
-        '<button class="cert-wizard-step" type="button" data-cert-wizard-step="2"><span class="cert-wizard-step-number">2</span><span><strong>填写基础信息</strong><small class="muted">名称和考试方式</small></span></button>',
+        '<button class="cert-wizard-step" type="button" data-cert-wizard-step="2"><span class="cert-wizard-step-number">2</span><span><strong>填写基础信息</strong><small class="muted">名称和证书类型</small></span></button>',
         '</div>',
         '<section class="cert-wizard-panel active" data-cert-wizard-panel="1">',
         '<div class="info-banner"><strong>默认字段：</strong>姓名、性别、国籍、民族、出生日期、考级专业、等级、发证时间、起止级、证书编号、主任签名、标题、发证机构、艺术考级委员会（中英文）、监制信息、二维码、照片。其他字段从字段库添加。</div><div class="info-banner"><strong>怎么改版式：</strong>左侧勾选要显示的元素，中间画布拖拽排版，右侧调属性。</div>',
@@ -25466,7 +25466,7 @@
         '<div class="cert-layout-stage"><div class="cert-layout-stage-head"><div><strong>证书画布预览</strong><div class="muted" data-cert-canvas-size-label>画布尺寸 561 × 794 px</div></div><button class="btn" type="button" data-cert-layout-reset>还原默认</button></div><div class="cert-layout-canvas-wrap"><div class="cert-layout-canvas" data-cert-layout-canvas></div></div><div class="cert-zoom-bar"><span class="muted">缩放</span><button class="cert-zoom-button" type="button" data-cert-zoom="50%">50%</button><button class="cert-zoom-button active" type="button" data-cert-zoom="75%">75%</button><button class="cert-zoom-button" type="button" data-cert-zoom="100%">100%</button><button class="cert-zoom-button" type="button" data-cert-zoom="fit">自适应</button></div></div>',
         '<aside class="cert-property-panel" data-cert-prop-panel><div class="cert-property-empty">点击画布中的元素后，在此调整坐标和样式。</div></aside>',
         '</div></section>',
-        '<section class="cert-wizard-panel" data-cert-wizard-panel="2"><div class="cert-basic-layout"><div class="cert-basic-form"><div class="info-banner"><strong>同一考试方式只留一个启用模板：</strong>模板名称不能重复，新模板保存时会提示停用旧模板。</div><div class="field-row-2"><div class="field"><label>模板名称 *</label><input class="input" data-cert-basic-name value="社会艺术水平考级线下证书模板" maxlength="30" placeholder="2-30个字符"></div><div class="field"><label>考试方式 *</label><div class="radio-group"><label class="radio-item"><input type="radio" name="certTemplateMode" value="线下考试" checked>线下考试</label><label class="radio-item"><input type="radio" name="certTemplateMode" value="线上考试">线上考试</label></div></div></div><div class="field"><label>模板描述</label><textarea class="textarea" data-cert-basic-desc maxlength="200" placeholder="200字以内">适用于社会艺术水平考级线下证书。</textarea></div></div><aside class="cert-basic-preview"><div class="table-tools"><strong>模板缩略预览</strong><span class="tag green">草稿</span></div><div data-cert-basic-preview>' + certWizardMiniPreviewHtml() + '</div></aside></div></section>',
+        '<section class="cert-wizard-panel" data-cert-wizard-panel="2"><div class="cert-basic-layout"><div class="cert-basic-form"><div class="info-banner"><strong>同一证书类型只留一个启用模板：</strong>模板按证书类型分为电子证书 / 纸质证书，不区分考试方式；模板名称不能重复，新模板保存时会提示停用旧模板。</div><div class="field-row-2"><div class="field"><label>模板名称 *</label><input class="input" data-cert-basic-name value="社会艺术水平考级电子证书模板" maxlength="30" placeholder="2-30个字符"></div><div class="field"><label>证书类型 *</label><div class="radio-group"><label class="radio-item"><input type="radio" name="certTemplateType" value="电子证书" checked>电子证书</label><label class="radio-item"><input type="radio" name="certTemplateType" value="纸质证书">纸质证书</label></div></div></div><div class="field"><label>模板描述</label><textarea class="textarea" data-cert-basic-desc maxlength="200" placeholder="200字以内">适用于社会艺术水平考级电子证书（不区分考试方式）。</textarea></div></div><aside class="cert-basic-preview"><div class="table-tools"><strong>模板缩略预览</strong><span class="tag green">草稿</span></div><div data-cert-basic-preview>' + certWizardMiniPreviewHtml() + '</div></aside></div></section>',
         '<div class="info-banner" data-cert-wizard-status><strong>当前步骤：</strong>步骤1 / 2，布局草稿已自动保留。</div>',
         '</div>'
       ].join("");
@@ -25475,8 +25475,8 @@
       var batch = currentBatchContext();
       return [
         '<div class="drawer-section"><h3 class="drawer-section-title">生成范围</h3><dl class="kv"><dt>批次</dt><dd>' + escapeHtml(batch.name) + ' / ' + escapeHtml(batch.id) + '</dd><dt>成绩发布状态</dt><dd>' + (batch.scorePublished ? '<span class="tag green">已发布</span>' : '<span class="tag orange">待确认</span>') + '</dd><dt>合格考生</dt><dd>' + formatDemoNumber(batch.passed) + '人</dd><dt>待生成证书</dt><dd>' + formatDemoNumber(batch.certPending) + '本</dd><dt>发证日期</dt><dd><input class="input" value="2026-08-30" style="max-width:180px"></dd></dl></div>',
-        '<div class="drawer-section"><h3 class="drawer-section-title">证书模板匹配与编号规则</h3><div class="info-banner"><strong>按考试方式取模板：</strong>当前批次为“' + escapeHtml(batch.mode || "线下考试") + '”，模板不区分专业。</div><div class="table-wrap"><table><thead><tr><th>规则项</th><th>取值</th><th>示例</th></tr></thead><tbody><tr><td>证书模板</td><td>按批次考试方式匹配</td><td>' + escapeHtml(batch.mode || "线下考试") + '证书模板</td></tr><tr><td>承办单位代码</td><td>武汉承办中心 / WH</td><td>WH</td></tr><tr><td>年度</td><td>2026</td><td>2026</td></tr><tr><td>专业代码</td><td>按考级专业读取</td><td>0102</td></tr><tr><td>级别代码</td><td>按考级级别读取</td><td>5</td></tr><tr><td>流水号</td><td>按承办单位+年度+专业+级别递增</td><td>0012</td></tr></tbody></table></div></div>',
-        '<div class="drawer-section"><h3 class="drawer-section-title">生成预览</h3><div class="table-wrap"><table><thead><tr><th>考生</th><th>专业/级别</th><th>成绩等级</th><th>预计证书编号</th><th>校验</th></tr></thead><tbody><tr><td>陈同学</td><td>钢琴 8级</td><td>良好</td><td>WH20260102080046</td><td><span class="tag green">可生成</span></td></tr><tr><td>刘同学</td><td>中国舞 4级</td><td>合格</td><td>WH20260203040015</td><td><span class="tag green">可生成</span></td></tr><tr><td>许同学</td><td>小提琴 6级</td><td>优秀</td><td>WH20260117060003</td><td><span class="tag green">可生成</span></td></tr></tbody></table></div></div>'
+        '<div class="drawer-section"><h3 class="drawer-section-title">证书模板匹配与编号规则</h3><div class="info-banner"><strong>按证书类型取模板：</strong>证书模板不区分考试方式、不区分专业，按电子证书 / 纸质证书两类维护（纸质证书模板同样含防伪二维码）。<br><strong>证书编号规则：</strong>机构编码（固定 1305）+ 年份后两位 + 专业编码 5 位 + 7 位流水号，共 18 位。</div><div class="table-wrap"><table><thead><tr><th>规则项</th><th>取值</th><th>示例</th></tr></thead><tbody><tr><td>证书模板</td><td>按证书类型匹配（电子 / 纸质）</td><td>电子证书模板</td></tr><tr><td>机构编码</td><td>固定 1305</td><td>1305</td></tr><tr><td>年份</td><td>发证年份后两位</td><td>26</td></tr><tr><td>专业编码</td><td>按专业读取 5 位</td><td>01002（钢琴）</td></tr><tr><td>流水号</td><td>全局递增 7 位</td><td>0000012</td></tr></tbody></table></div></div>',
+        '<div class="drawer-section"><h3 class="drawer-section-title">生成预览</h3><div class="table-wrap"><table><thead><tr><th>考生</th><th>专业/级别</th><th>成绩等级</th><th>预计证书编号</th><th>校验</th></tr></thead><tbody><tr><td>陈同学</td><td>钢琴 8级</td><td>良好</td><td>130526010020000012</td><td><span class="tag green">可生成</span></td></tr><tr><td>刘同学</td><td>中国舞 4级</td><td>合格</td><td>130526020010000015</td><td><span class="tag green">可生成</span></td></tr><tr><td>许同学</td><td>小提琴 6级</td><td>优秀</td><td>130526010170000003</td><td><span class="tag green">可生成</span></td></tr></tbody></table></div></div>'
       ].join("");
     }
     function certClearNumbersBodyHtml() {
