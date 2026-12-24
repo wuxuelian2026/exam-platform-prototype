@@ -3700,7 +3700,7 @@
           <div class="subview" data-subview="annual-create"><div data-annual-form-page></div></div>
           <div class="subview" data-subview="annual-edit"><div data-annual-form-page></div></div>
           <div class="subview" data-subview="batches">
-            <div class="info-banner"><strong>已结束批次的有效状态：</strong>与考生上传模块的批次「有效 / 无效」口径一致；证书阶段发布证书后自动结束，标记为「已结束 · 有效」（正常完成，可归档/删除）；未到证书阶段中途手动结束，标记为「已结束 · 无效」（保留追溯，不删除）。可在下方「有效状态」筛选已结束批次。</div>
+            <div class="info-banner"><strong>已结束批次的有效状态：</strong>与考生上传模块的批次「有效 / 无效」口径一致；证书阶段发布证书后自动结束，标记为「已结束 · 有效」（正常完成，不可删除，仅可归档保留）；未到证书阶段中途手动结束，标记为「已结束 · 无效」（中途结束，可删除）。可在下方「有效状态」筛选已结束批次。</div>
             <div class="tabs batch-publish-status-tabs" role="tablist" aria-label="批次状态"><button class="tab active" type="button" data-batch-publish-tab="未发布" role="tab" aria-selected="true">未发布</button><button class="tab" type="button" data-batch-publish-tab="已发布" role="tab" aria-selected="false">已发布</button><button class="tab" type="button" data-batch-publish-tab="已结束" role="tab" aria-selected="false">已结束</button><button class="tab" type="button" data-batch-publish-tab="已归档" role="tab" aria-selected="false">已归档</button></div>
             <div class="filter-card" data-batch-list-filter><div class="field"><label for="batch-list-keyword">批次名称</label><input class="input" id="batch-list-keyword" data-batch-list-keyword placeholder="请输入批次名称、编码或简章标题"></div><div class="field"><label>考试方式</label><select class="select" data-batch-list-mode><option value="">全部考试方式</option><option value="线上考试">线上考试</option><option value="线下考试">线下考试</option></select></div><div class="field"><label>所属单位</label><select class="select" data-batch-list-org><option value="">全部所属单位</option></select></div><div class="field"><label>时间范围</label><div class="field-row-2"><input class="input" type="date" data-batch-list-date-start aria-label="批次时间开始"><input class="input" type="date" data-batch-list-date-end aria-label="批次时间结束"></div><span class="muted">按报名或考试时间命中</span></div><div class="field"><label>阶段</label><select class="select" data-batch-list-stage><option value="">全部阶段</option></select></div><div class="field"><label>当前状态</label><select class="select" data-batch-list-status><option value="">全部当前状态</option></select></div><div class="field"><label>有效状态</label><select class="select" data-batch-list-valid><option value="">全部有效状态</option><option value="有效">有效</option><option value="无效">无效</option></select></div><div class="field"><label>&nbsp;</label><div class="page-actions"><button class="btn primary" data-batch-list-search>查询</button><button class="btn" data-batch-list-reset>重置</button></div></div></div>
             <div class="table-card"><div class="table-tools"><h2 class="table-title">批次列表</h2><div class="page-actions"><span class="tag blue">线上/线下独立发布 · 批次 ID 贯穿全流程</span><button class="btn primary" data-jump="plans/batch-create">新增批次</button></div></div><div class="table-wrap"><table class="batch-list-table"><thead><tr><th>演示顺序</th><th>批次</th><th>考试方式</th><th>关联简章</th><th>所属单位</th><th>报名时间</th><th>考试时间</th><th>报名二维码</th><th>考点</th><th>执行专业数量</th><th>报名人数</th><th>已缴费人数</th><th>考官数量</th><th>发布状态</th><th>审核状态</th><th>当前阶段 / 状态</th><th>操作</th></tr></thead><tbody data-demo-batch-list>
@@ -13981,8 +13981,8 @@
       if (lifecycle === "未发布") return role === "platform" ? ["edit", "publish", "delete"] : ["edit", "submit-review", "delete"];
       if (lifecycle === "已结束") {
         var actions = batch.stage === "certificates" && (batchStageStatusLabel(batch) === "证书提交" || batch.certSubmitted) ? ["archive"] : [];
-        // 正常完成自动结束（有效）允许删除；中途手动结束（无效）保留追溯，不删除
-        if (role === "platform" && batch.endedValid !== "无效") actions.push("delete");
+        // 客户口径：证书阶段发布后自动结束（有效）不可删除，仅可归档；中途手动结束（无效）可删除
+        if (role === "platform" && batch.endedValid === "无效") actions.push("delete");
         return actions;
       }
       if (lifecycle === "已归档") return ["analytics"];
@@ -14000,10 +14000,10 @@
         "submit-review": "提交后进入平台审核队列；审核通过按发布策略自动发布或进入待发布，审核期间不可进入工作台。驳回重提必须创建新审核实例和批次版本。",
         withdraw: "撤回后关闭报名入口与工作台写操作，批次回到未发布状态。",
         "close-enrollment": "关闭报名后不再接受新的报名，已缴费数据继续进入后续排期。",
-        end: "已到证书提交阶段时结束表示计划正常完成（已结束 · 有效，可选择归档或删除）；未到该阶段手动结束表示中途作废（已结束 · 无效，仅保留追溯，不删除）。结束后计划内写操作全部锁定。",
+        end: "已到证书提交阶段时结束表示计划正常完成（已结束 · 有效，不可删除，仅可归档）；未到该阶段手动结束表示中途结束（已结束 · 无效，可删除）。结束后计划内写操作全部锁定。",
         archive: "归档后计划数据固定，只支持查看详情、工作台只读视图和统计分析。",
         analytics: "进入运营分析，统计范围固定为当前批次，不跨批次混用数据。",
-        delete: "未发布且无下游数据的计划可按原规则删除；证书阶段发布后自动结束（已结束 · 有效）的计划允许删除，删除后不影响已生成证书与历史报名数据；中途手动结束（已结束 · 无效）的计划保留追溯，不支持删除。"
+        delete: "未发布且无下游数据的计划可按原规则删除；中途手动结束（已结束 · 无效）的计划允许删除，删除后不影响已生成证书与历史报名数据；证书阶段发布后自动结束（已结束 · 有效）的计划不可删除，只能归档保留。"
       }[action] || "请确认当前批次状态操作。";
     }
     function batchReviewStatusTag(status) {
@@ -14278,7 +14278,7 @@
     function batchLifecycleActionsHtml(batch) {
       return batchLifecycleActions(batch).map(function (action) {
         var buttonClass = action === "delete" ? "btn link danger-text" : action === "publish" || action === "submit-review" ? "btn link primary-text" : "btn link";
-        var blockedDelete = action === "delete" && !(batchLifecycleStatus(batch) === "已结束" && batch.endedValid !== "无效") && batchHasRegistrationData(batch);
+        var blockedDelete = action === "delete" && batchLifecycleStatus(batch) !== "已结束" && batchHasRegistrationData(batch);
         return '<button class="' + buttonClass + '"' + (blockedDelete ? ' disabled" disabled title="已有报名或下游数据，不可删除"' : '"') + ' data-batch-lifecycle-action="' + escapeHtml(action) + '" data-batch-id="' + escapeHtml(batch.id) + '">' + escapeHtml(batchLifecycleActionName(action)) + '</button>';
       }).join("");
     }
@@ -14323,7 +14323,7 @@
       var action = pending.action;
       if (action === "delete") {
         var lifecycle = batchLifecycleStatus(batch);
-        var allowDeleteEnded = lifecycle === "已结束" && batch.endedValid !== "无效";
+        var allowDeleteEnded = lifecycle === "已结束" && batch.endedValid === "无效";
         if (!allowDeleteEnded && batchHasRegistrationData(batch)) {
           toast("该批次已有报名、缴费或排期数据，不可删除");
           closeDrawer();
@@ -14332,7 +14332,7 @@
         var deleteIndex = BATCH_DEMO_LIST.indexOf(batch);
         if (deleteIndex > -1) BATCH_DEMO_LIST.splice(deleteIndex, 1);
         if (currentBatchDemoId === batch.id) currentBatchDemoId = (firstPublishedBatch() || BATCH_DEMO_LIST[0] || {}).id || "";
-        toast(allowDeleteEnded ? "已删除「" + lifecycle + "」批次计划，不影响已生成证书与历史数据" : "批次草稿已删除");
+        toast(allowDeleteEnded ? "已删除中途结束（已结束 · 无效）的批次计划，不影响已生成证书与历史数据" : "批次草稿已删除");
       } else if (action === "publish") {
         var review = batchReviewByBatchId(batch.id);
         if (review && review.reviewStatus === "已通过" && review.publishStatus === "待发布") {
@@ -14367,7 +14367,7 @@
         batch.endedValid = canComplete ? "有效" : "无效";
         batch.statusTag = canComplete ? "green" : "red";
         setBatchStatus(batch, canComplete && endMode === "archive" ? "已归档" : "已结束");
-        toast(canComplete ? (endMode === "archive" ? "证书阶段发布后自动结束，状态为「已结束 · 有效」并归档，可删除" : "证书阶段发布后自动结束，状态为「已结束 · 有效」，可删除") : "已中途手动结束，状态为「已结束 · 无效」（保留追溯，与正常完成区分）");
+        toast(canComplete ? (endMode === "archive" ? "证书阶段发布后自动结束，状态为「已结束 · 有效」并归档（不可删除）" : "证书阶段发布后自动结束，状态为「已结束 · 有效」（不可删除，仅可归档）") : "已中途手动结束，状态为「已结束 · 无效」（可删除）");
       } else if (action === "archive") {
         setBatchStatus(batch, "已归档");
         toast("批次已归档");
@@ -23686,7 +23686,7 @@
         window.__certificateAudit.push({ batchId: submitBatch.id, action: "发布", operator: "当前用户", time: formatDateTime(new Date()), reason: "证书文件、编号和防伪二维码校验通过" });
         submitBatch.certSubmitted = submitBatch.certGenerated;
         submitBatch.certLibrary = submitBatch.certSubmitted;
-        // 证书阶段发布后自动结束：标记为「已结束 · 有效」（正常完成，可归档/删除）
+        // 证书阶段发布后自动结束：标记为「已结束 · 有效」（正常完成，不可删除，仅可归档）
         var autoEnded = false;
         if (batchLifecycleStatus(submitBatch) === "已发布") {
           submitBatch.endedReason = "计划完成";
@@ -23712,7 +23712,7 @@
         if (autoEnded && typeof renderBatchManagementDemoRows === "function" && document.querySelector("[data-demo-batch-list]")) {
           try { renderBatchManagementDemoRows(); if (typeof filterBatchManagement === "function") filterBatchManagement(false, true); } catch (error) { console.warn("refresh batch list failed", error); }
         }
-        toast(autoEnded ? "证书已发布并进入证书库，批次已自动结束（已结束 · 有效）" : "证书已提交，证书号已锁定并进入证书库");
+        toast(autoEnded ? "证书已发布并进入证书库，批次已自动结束（已结束 · 有效，不可删除）" : "证书已提交，证书号已锁定并进入证书库");
         return;
       }
       if (event.target.closest("[data-cert-void-confirm]")) {
