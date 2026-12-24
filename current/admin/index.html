@@ -5760,7 +5760,8 @@
       { stage: "grades", status: "已发布", name: "2026成绩已发布 · 黄石", city: "黄石", org: "黄石承办中心", site: "黄石文化艺术中心考点", enrollWindow: "2026-07-10 至 2026-07-30", examWindow: "2026-08-27 至 2026-08-28", summary: "成绩已发布，通过考生进入证书生成池。", tag: "green", constraint: "范围内", constraintTag: "green" },
       { stage: "certificates", status: "待生成", name: "2026证书待生成 · 武汉", city: "武汉", org: "湖北艺术职业学院", site: "湖北艺术职业学院光谷校区", enrollWindow: "2026-07-01 至 2026-07-20", examWindow: "2026-08-18 至 2026-08-20", summary: "成绩已发布且存在通过名单，等待平台生成电子证书。", tag: "orange", constraint: "范围内", constraintTag: "green" },
       { stage: "certificates", status: "已生成", name: "2026证书已生成 · 宜昌", city: "宜昌", org: "湖北艺术职业学院", site: "宜昌青少年美育中心考点", enrollWindow: "2026-07-01 至 2026-07-20", examWindow: "2026-08-21 至 2026-08-22", summary: "电子证书已生成并占用证书号段，等待发布。", tag: "blue", constraint: "范围内", constraintTag: "green" },
-      { stage: "certificates", status: "已发布", publishStatus: "已结束", name: "2026证书已发布 · 襄阳", city: "襄阳", org: "湖北艺术职业学院", site: "襄阳艺术教育中心考点", enrollWindow: "2026-07-05 至 2026-07-25", examWindow: "2026-08-23 至 2026-08-24", summary: "电子证书已发布，家长或机构可查询下载。", tag: "green", constraint: "范围内", constraintTag: "green" }
+      { stage: "certificates", status: "已发布", publishStatus: "已结束", endedValid: "有效", endedReason: "计划完成", endType: "自动结束", name: "2026证书已发布 · 襄阳", city: "襄阳", org: "湖北艺术职业学院", site: "襄阳艺术教育中心考点", enrollWindow: "2026-07-05 至 2026-07-25", examWindow: "2026-08-23 至 2026-08-24", summary: "电子证书已发布，家长或机构可查询下载。", tag: "green", constraint: "范围内", constraintTag: "green" },
+      { stage: "schedule", status: "手动结束", stageStatus: "手动结束", publishStatus: "已结束", endedValid: "无效", endedReason: "中途手动结束", endType: "手动结束", name: "2026春季考级 · 十堰", city: "十堰", org: "十堰承办中心", site: "十堰艺术教育中心考点", enrollWindow: "2026-06-10 至 2026-06-30", examWindow: "2026-07-18 至 2026-07-19", summary: "承办单位申请取消，未到证书阶段已中途手动结束（无效，可删除）。", tag: "red", constraint: "范围内", constraintTag: "green" }
     ];
     var BATCH_DEMO_CITIES = ["武汉", "宜昌", "襄阳", "荆州", "黄石", "十堰", "孝感", "荆门", "鄂州", "咸宁", "随州", "黄冈"];
     var BATCH_DEMO_SITES = ["湖北艺术职业学院光谷校区", "武汉音乐学院合作考点", "宜昌青少年美育中心考点", "襄阳艺术教育中心考点", "荆州少儿美育考点", "黄石文化艺术中心考点"];
@@ -5974,6 +5975,9 @@
         stage: status.stage,
         stageLabel: BATCH_STAGE_LABEL[status.stage] || "计划阶段",
         stageStatus: status.stageStatus || (status.stage === "certificates" ? ({ "待生成": "证书生成", "已生成": "证书生成", "已发布": "证书提交" }[status.status] || status.status) : (BATCH_STAGE_STATUS_BY_LEGACY[status.status] || status.status)),
+        endedValid: status.endedValid || "",
+        endedReason: status.endedReason || "",
+        endType: status.endType || "",
         publishOrder: status.publishOrder == null ? index : status.publishOrder,
         publishStatus: publishStatus,
         publishStatusTag: batchStatusTag(publishStatus),
